@@ -1,1 +1,1 @@
-export const SHOPIFY_API_VERSION = "2024-04";
+export const SHOPIFY_API_VERSION = "2026-01";

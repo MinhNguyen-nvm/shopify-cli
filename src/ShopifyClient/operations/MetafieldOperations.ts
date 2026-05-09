@@ -2,18 +2,13 @@ import { gql } from "graphql-request";
 import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 import { ShopifyInputError } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class MetafieldOperations extends BaseRequestHandler {
   async createMetafield(
     accessToken: string,
     shop: string,
-    input: { ownerId: string; namespace: string; key: string; value: string; type: string },
-    getMyShopifyDomainFn?: GetDomainFn
+    input: { ownerId: string; namespace: string; key: string; value: string; type: string }
   ): Promise<{ metafield: any; errors: string[] }> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const mutation = gql`
       mutation metafieldsSet($metafields: [MetafieldsSetInput!]!) {
         metafieldsSet(metafields: $metafields) {
@@ -41,12 +36,9 @@ export class MetafieldOperations extends BaseRequestHandler {
     shop: string,
     ownerId: string,
     namespace: string,
-    key: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    key: string
   ): Promise<boolean> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const mutation = gql`
       mutation deleteMetafield($metafields: [MetafieldsDeleteInput!]!) {
         metafieldsDelete(metafields: $metafields) {

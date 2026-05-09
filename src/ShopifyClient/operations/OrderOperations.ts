@@ -14,7 +14,6 @@ import {
   LoadVariantsByIdResponse,
 } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
 type LoadVariantsFn = (accessToken: string, shop: string, ids: string[]) => Promise<LoadVariantsByIdResponse>;
 
 export class OrderOperations extends BaseRequestHandler {
@@ -30,12 +29,9 @@ export class OrderOperations extends BaseRequestHandler {
   async loadOrders(
     accessToken: string,
     shop: string,
-    queryParams: ShopifyOrdersGraphqlQueryParams,
-    getMyShopifyDomainFn?: GetDomainFn
+    queryParams: ShopifyOrdersGraphqlQueryParams
   ): Promise<ShopifyOrdersGraphqlResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       query getOrdersLightweight(
         $first: Int $after: String $query: String $sortKey: OrderSortKeys $reverse: Boolean
@@ -114,7 +110,6 @@ export class OrderOperations extends BaseRequestHandler {
     shop: string,
     draftOrderId: string,
     variantId: string,
-    getMyShopifyDomainFn?: GetDomainFn,
     loadVariantsByIdsFn?: LoadVariantsFn
   ): Promise<CompleteDraftOrderResponse> {
     if (!loadVariantsByIdsFn) {
@@ -128,9 +123,7 @@ export class OrderOperations extends BaseRequestHandler {
     if (!variant.availableForSale) {
       throw new ShopifyProductVariantNotAvailableForSaleError({ contextData: { shop, variantId } });
     }
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation draftOrderComplete($id: ID!) {
         draftOrderComplete(id: $id) {

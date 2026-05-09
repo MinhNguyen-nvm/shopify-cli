@@ -2,7 +2,6 @@ import { gql } from "graphql-request";
 import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 import { LoadProductsResponse } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
 type LoadProductsByIdsFn = (accessToken: string, shop: string, ids: string[]) => Promise<LoadProductsResponse>;
 type LoadProductsByCollectionIdFn = (accessToken: string, shop: string, collectionId: string, limit?: number, afterCursor?: string) => Promise<LoadProductsResponse>;
 
@@ -25,12 +24,9 @@ export class InventoryOperations extends BaseRequestHandler {
   async updateVariantInventoryPolicy(
     accessToken: string,
     shop: string,
-    input: { variantId: string; inventoryPolicy?: string; inventoryTracking?: boolean },
-    getMyShopifyDomainFn?: GetDomainFn
+    input: { variantId: string; inventoryPolicy?: string; inventoryTracking?: boolean }
   ): Promise<{ updatedVariants: number; errors: string[] }> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const productId = await this.getProductIdFromVariant(accessToken, myshopifyDomain, input.variantId);
     const mutation = gql`
       mutation productVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
@@ -59,7 +55,6 @@ export class InventoryOperations extends BaseRequestHandler {
     accessToken: string,
     shop: string,
     input: { productId?: string; productIds?: string[]; collectionIds?: string[]; policy: string; inventoryTracking?: boolean },
-    getMyShopifyDomainFn?: GetDomainFn,
     loadProductsByIdsFn?: LoadProductsByIdsFn,
     loadProductsByCollectionIdFn?: LoadProductsByCollectionIdFn
   ): Promise<{ updatedVariants: number; errors: string[] }> {
@@ -99,7 +94,7 @@ export class InventoryOperations extends BaseRequestHandler {
           inventoryPolicy: input.policy,
           inventoryTracking: input.inventoryTracking,
         }));
-        const bulkResult = await this.bulkUpdateVariantsInventoryPolicy(accessToken, shop, variants, getMyShopifyDomainFn);
+        const bulkResult = await this.bulkUpdateVariantsInventoryPolicy(accessToken, shop, variants);
         updatedVariants += bulkResult.updatedVariants;
         errors.push(...bulkResult.errors);
       }
@@ -112,12 +107,9 @@ export class InventoryOperations extends BaseRequestHandler {
   async bulkUpdateVariantsInventoryPolicy(
     accessToken: string,
     shop: string,
-    variants: Array<{ variantId: string; inventoryPolicy?: string; inventoryTracking?: boolean }>,
-    getMyShopifyDomainFn?: GetDomainFn
+    variants: Array<{ variantId: string; inventoryPolicy?: string; inventoryTracking?: boolean }>
   ): Promise<{ updatedVariants: number; errors: string[] }> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const variantsByProduct: Record<string, typeof variants> = {};
     for (const variant of variants) {
       try {
@@ -167,12 +159,9 @@ export class InventoryOperations extends BaseRequestHandler {
   async getProductVariantsInventoryStatus(
     accessToken: string,
     shop: string,
-    productId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    productId: string
   ): Promise<any> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const query = gql`
       query getProductInventory($id: ID!) {
         product(id: $id) {

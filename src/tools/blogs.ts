@@ -47,11 +47,13 @@ export function createBlogTools(client: ShopifyClient): ShopifyTool[] {
         authorName: z.string().optional(),
         tags: z.array(z.string()).optional(),
         isPublished: z.boolean().optional(),
+        seoTitle: z.string().optional(),
+        seoDescription: z.string().optional(),
       }),
-      run: async ({ blogId, title, body, authorName, tags, isPublished }: {
-        blogId: string; title: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean;
+      run: async ({ blogId, title, body, authorName, tags, isPublished, seoTitle, seoDescription }: {
+        blogId: string; title: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean; seoTitle?: string; seoDescription?: string;
       }) => {
-        const result = await client.createArticle({ blogId, title, body, authorName, tags, isPublished });
+        const result = await client.createArticle({ blogId, title, body, authorName, tags, isPublished, seoTitle, seoDescription });
         return JSON.stringify(result, null, 2);
       },
     },
@@ -65,11 +67,13 @@ export function createBlogTools(client: ShopifyClient): ShopifyTool[] {
         authorName: z.string().optional(),
         tags: z.array(z.string()).optional(),
         isPublished: z.boolean().optional(),
+        seoTitle: z.string().optional(),
+        seoDescription: z.string().optional(),
       }),
-      run: async ({ articleId, title, body, authorName, tags, isPublished }: {
-        articleId: string; title?: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean;
+      run: async ({ articleId, title, body, authorName, tags, isPublished, seoTitle, seoDescription }: {
+        articleId: string; title?: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean; seoTitle?: string; seoDescription?: string;
       }) => {
-        const result = await client.updateArticle({ articleId, title, body, authorName, tags, isPublished });
+        const result = await client.updateArticle({ articleId, title, body, authorName, tags, isPublished, seoTitle, seoDescription });
         return JSON.stringify(result, null, 2);
       },
     },

@@ -2,8 +2,6 @@ import { gql } from "graphql-request";
 import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 import { LoadCustomersResponse } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class CustomerOperations extends BaseRequestHandler {
   private static getNextPage(link: string | null | undefined): string | undefined {
     if (!link || !link.includes("next")) return;
@@ -38,12 +36,9 @@ export class CustomerOperations extends BaseRequestHandler {
     accessToken: string,
     shop: string,
     tags: string[],
-    externalCustomerId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    externalCustomerId: string
   ): Promise<boolean> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation tagsAdd($id: ID!, $tags: [String!]!) {
         tagsAdd(id: $id, tags: $tags) {

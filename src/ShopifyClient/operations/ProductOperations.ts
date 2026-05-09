@@ -3,8 +3,6 @@ import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 import { getGraphqlShopifyUserError, LoadProductsResponse, LoadVariantsByIdResponse } from "../ShopifyClientPort.js";
 import { productFragment, productIdFragment, productVariantsFragment, productImagesFragment } from "../shared/fragments.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class ProductOperations extends BaseRequestHandler {
   async loadProducts(
     accessToken: string,
@@ -13,10 +11,9 @@ export class ProductOperations extends BaseRequestHandler {
     limit = 250,
     afterCursor?: string
   ): Promise<any> {
-    const titleFilter = searchTitle ? `title:*${searchTitle}*` : "";
     const graphqlQuery = gql`
-      {
-        products(first: ${limit}, query: "${titleFilter}"${afterCursor ? `, after: "${afterCursor}"` : ""}) {
+      query getProducts($first: Int!, $query: String, $after: String) {
+        products(first: $first, query: $query, after: $after) {
           edges {
             node {
               ${productIdFragment}
@@ -29,10 +26,12 @@ export class ProductOperations extends BaseRequestHandler {
         }
       }
     `;
+    const titleFilter = searchTitle ? `title:*${searchTitle}*` : undefined;
     const res = await this.shopifyGraphqlRequest<any>({
       url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
       accessToken,
       query: graphqlQuery,
+      variables: { first: limit, query: titleFilter, after: afterCursor },
     });
     const data = res.data.data;
     const productIds = data.products.edges.map((edge: any) => edge.node);
@@ -46,16 +45,15 @@ export class ProductOperations extends BaseRequestHandler {
     shop: string,
     collectionId: string,
     limit = 250,
-    afterCursor?: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    afterCursor?: string
   ): Promise<any> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const collectionGid = collectionId.startsWith("gid://")
+      ? collectionId
+      : `gid://shopify/Collection/${collectionId}`;
     const graphqlQuery = gql`
-      {
-        collection(id: "gid://shopify/Collection/${collectionId}") {
-          products(first: ${limit}${afterCursor ? `, after: "${afterCursor}"` : ""}) {
+      query collectionProducts($id: ID!, $first: Int!, $after: String) {
+        collection(id: $id) {
+          products(first: $first, after: $after) {
             edges {
               node {
                 ${productIdFragment}
@@ -70,9 +68,10 @@ export class ProductOperations extends BaseRequestHandler {
       }
     `;
     const res = await this.shopifyGraphqlRequest<any>({
-      url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
+      url: `https://${shop}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
       accessToken,
       query: graphqlQuery,
+      variables: { id: collectionGid, first: limit, after: afterCursor },
     });
     const data = res.data.data;
     const productIds = data.collection.products.edges.map((edge: any) => edge.node);
@@ -86,17 +85,16 @@ export class ProductOperations extends BaseRequestHandler {
     shop: string,
     collectionId: string,
     limit = 10,
-    afterCursor?: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    afterCursor?: string
   ): Promise<LoadProductsResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const collectionGid = collectionId.startsWith("gid://")
+      ? collectionId
+      : `gid://shopify/Collection/${collectionId}`;
     const graphqlQuery = gql`
-      {
+      query collectionProductsFull($id: ID!, $first: Int!, $after: String) {
         shop { currencyCode }
-        collection(id: "gid://shopify/Collection/${collectionId}") {
-          products(first: ${limit}${afterCursor ? `, after: "${afterCursor}"` : ""}) {
+        collection(id: $id) {
+          products(first: $first, after: $after) {
             edges { node { ${productFragment} } }
             pageInfo { hasNextPage endCursor }
           }
@@ -104,9 +102,10 @@ export class ProductOperations extends BaseRequestHandler {
       }
     `;
     const res = await this.shopifyGraphqlRequest<any>({
-      url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
+      url: `https://${shop}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
       accessToken,
       query: graphqlQuery,
+      variables: { id: collectionGid, first: limit, after: afterCursor },
     });
     const data = res.data.data;
     const products = data.collection.products.edges.map((edge: any) => edge.node);
@@ -118,16 +117,12 @@ export class ProductOperations extends BaseRequestHandler {
   async loadVariantsByIds(
     accessToken: string,
     shop: string,
-    variantIds: string[],
-    getMyShopifyDomainFn?: GetDomainFn
+    variantIds: string[]
   ): Promise<LoadVariantsByIdResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
     const graphqlQuery = gql`
-      {
+      query getVariantNodes($ids: [ID!]!) {
         shop { currencyCode }
-        nodes(ids: ${JSON.stringify(variantIds)}) {
+        nodes(ids: $ids) {
           __typename
           ... on ProductVariant {
             ${productVariantsFragment}
@@ -140,9 +135,10 @@ export class ProductOperations extends BaseRequestHandler {
       }
     `;
     const res = await this.shopifyGraphqlRequest<any>({
-      url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
+      url: `https://${shop}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
       accessToken,
       query: graphqlQuery,
+      variables: { ids: variantIds },
     });
     const variants = res.data.data.nodes.filter((n: any) => n?.__typename === "ProductVariant");
     return { variants, currencyCode: res.data.data.shop.currencyCode };
@@ -151,28 +147,25 @@ export class ProductOperations extends BaseRequestHandler {
   async loadProductsByIds(
     accessToken: string,
     shop: string,
-    productIds: string[],
-    getMyShopifyDomainFn?: GetDomainFn
+    productIds: string[]
   ): Promise<LoadProductsResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
     const formattedIds = productIds.map(id =>
       id.startsWith("gid://") ? id : `gid://shopify/Product/${id}`
     );
     const graphqlQuery = gql`
-      {
+      query getProductNodes($ids: [ID!]!) {
         shop { currencyCode }
-        nodes(ids: ${JSON.stringify(formattedIds)}) {
+        nodes(ids: $ids) {
           __typename
           ... on Product { ${productFragment} }
         }
       }
     `;
     const res = await this.shopifyGraphqlRequest<any>({
-      url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
+      url: `https://${shop}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
       accessToken,
       query: graphqlQuery,
+      variables: { ids: formattedIds },
     });
     const data = res.data.data;
     const products = data.nodes.filter((n: any) => n?.__typename === "Product");
@@ -182,23 +175,20 @@ export class ProductOperations extends BaseRequestHandler {
   async updateProduct(
     accessToken: string,
     shop: string,
-    updateInput: Record<string, any>,
-    getMyShopifyDomainFn?: GetDomainFn
+    updateInput: Record<string, any>
   ): Promise<any> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
     const graphqlQuery = gql`
       mutation productUpdate($input: ProductInput!) {
         productUpdate(input: $input) {
-          product { id title handle status }
+          product { id title handle status seo { title description } }
           userErrors { field message }
         }
       }
     `;
+    const productGid = updateInput.id.startsWith("gid://") ? updateInput.id : `gid://shopify/Product/${updateInput.id}`;
     const variables = {
       input: {
-        id: updateInput.id,
+        id: productGid,
         ...(updateInput.title && { title: updateInput.title }),
         ...(updateInput.description && { descriptionHtml: updateInput.description }),
         ...(updateInput.handle && { handle: updateInput.handle }),
@@ -207,10 +197,16 @@ export class ProductOperations extends BaseRequestHandler {
         ...(updateInput.vendor && { vendor: updateInput.vendor }),
         ...(updateInput.productType && { productType: updateInput.productType }),
         ...(updateInput.metafields && { metafields: updateInput.metafields }),
+        ...((updateInput.seoTitle !== undefined || updateInput.seoDescription !== undefined) && {
+          seo: {
+            ...(updateInput.seoTitle !== undefined && { title: updateInput.seoTitle }),
+            ...(updateInput.seoDescription !== undefined && { description: updateInput.seoDescription }),
+          },
+        }),
       },
     };
     const res = await this.shopifyGraphqlRequest<any>({
-      url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
+      url: `https://${shop}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
       accessToken,
       query: graphqlQuery,
       variables,

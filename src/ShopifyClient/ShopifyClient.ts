@@ -129,13 +129,14 @@ export class ShopifyClient {
 
   async completeDraftOrder(draftOrderId: string, variantId: string): Promise<CompleteDraftOrderResponse> {
     const domain = await this.myshopifyDomain();
-    return this.orderOps.completeDraftOrder(this.token, domain, draftOrderId, variantId, undefined, (_tok, _shop, ids) => this.loadVariantsByIds(ids));
+    return this.orderOps.completeDraftOrder(this.token, domain, draftOrderId, variantId, (_tok, _shop, ids) => this.loadVariantsByIds(ids));
   }
 
   // ── Collections ───────────────────────────────────────────────────────────
 
-  async loadCollections(queryParams: ShopifyCollectionsQueryParams, next?: string): Promise<LoadCollectionsResponse> {
-    return this.collectionOps.loadCollections(this.token, this.domain, queryParams, next);
+  async loadCollections(queryParams: ShopifyCollectionsQueryParams, after?: string): Promise<LoadCollectionsResponse> {
+    const domain = await this.myshopifyDomain();
+    return this.collectionOps.loadCollections(this.token, domain, queryParams, after);
   }
 
   async updateCollection(updateInput: Record<string, any>): Promise<any> {
@@ -312,12 +313,12 @@ export class ShopifyClient {
     return this.blogOps.getArticle(this.token, domain, articleId);
   }
 
-  async createArticle(input: { blogId: string; title: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean }): Promise<any> {
+  async createArticle(input: { blogId: string; title: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean; seoTitle?: string; seoDescription?: string }): Promise<any> {
     const domain = await this.myshopifyDomain();
     return this.blogOps.createArticle(this.token, domain, input);
   }
 
-  async updateArticle(input: { articleId: string; title?: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean }): Promise<any> {
+  async updateArticle(input: { articleId: string; title?: string; body?: string; authorName?: string; tags?: string[]; isPublished?: boolean; seoTitle?: string; seoDescription?: string }): Promise<any> {
     const domain = await this.myshopifyDomain();
     return this.blogOps.updateArticle(this.token, domain, input);
   }
@@ -326,4 +327,5 @@ export class ShopifyClient {
     const domain = await this.myshopifyDomain();
     return this.blogOps.deleteArticle(this.token, domain, articleId);
   }
+
 }

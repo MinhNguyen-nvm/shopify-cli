@@ -68,10 +68,12 @@ export function createProductTools(client: ShopifyClient): ShopifyTool[] {
         tags: z.array(z.string()).optional(),
         vendor: z.string().optional(),
         productType: z.string().optional(),
+        seoTitle: z.string().optional(),
+        seoDescription: z.string().optional(),
       }),
-      run: async ({ productId, title, description, handle, status, tags, vendor, productType }: {
+      run: async ({ productId, title, description, handle, status, tags, vendor, productType, seoTitle, seoDescription }: {
         productId: string; title?: string; description?: string; handle?: string;
-        status?: string; tags?: string[]; vendor?: string; productType?: string;
+        status?: string; tags?: string[]; vendor?: string; productType?: string; seoTitle?: string; seoDescription?: string;
       }) => {
         const input: Record<string, unknown> = {
           id: productId,
@@ -82,6 +84,8 @@ export function createProductTools(client: ShopifyClient): ShopifyTool[] {
           ...(tags && { tags }),
           ...(vendor && { vendor }),
           ...(productType && { productType }),
+          ...(seoTitle !== undefined && { seoTitle }),
+          ...(seoDescription !== undefined && { seoDescription }),
         };
         const updated = await client.updateProduct(input);
         return `Updated: ID=${(updated as any).id} Title=${(updated as any).title} Handle=${(updated as any).handle} Status=${(updated as any).status}`;
