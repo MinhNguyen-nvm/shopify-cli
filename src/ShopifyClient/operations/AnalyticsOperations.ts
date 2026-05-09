@@ -1,19 +1,15 @@
 import { gql } from "graphql-request";
 import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
 type DateRangeParams = { startDate: string; endDate: string };
 
 export class AnalyticsOperations extends BaseRequestHandler {
   async getSalesAnalytics(
     accessToken: string,
     shop: string,
-    params: DateRangeParams,
-    getMyShopifyDomainFn?: GetDomainFn
+    params: DateRangeParams
   ): Promise<any> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     let dateQuery = "";
     if (params.startDate && params.endDate) {
       dateQuery = `created_at:>=${params.startDate} AND created_at:<=${params.endDate}`;
@@ -51,11 +47,11 @@ export class AnalyticsOperations extends BaseRequestHandler {
     };
   }
 
-  async getProductPerformance(accessToken: string, shop: string, params: DateRangeParams & { limit?: number }, getMyShopifyDomainFn?: GetDomainFn): Promise<any> {
+  async getProductPerformance(accessToken: string, shop: string, params: DateRangeParams & { limit?: number }): Promise<any> {
     return { topProducts: [], currencyCode: "USD", totalProductsSold: 0 };
   }
 
-  async getCustomerAnalytics(accessToken: string, shop: string, params: DateRangeParams, getMyShopifyDomainFn?: GetDomainFn): Promise<any> {
+  async getCustomerAnalytics(accessToken: string, shop: string, params: DateRangeParams): Promise<any> {
     return {
       totalCustomers: 0, newCustomers: 0, returningCustomers: 0,
       averageOrdersPerCustomer: 0, averageCustomerLifetimeValue: "0.00",
@@ -63,14 +59,14 @@ export class AnalyticsOperations extends BaseRequestHandler {
     };
   }
 
-  async getOrderAnalytics(accessToken: string, shop: string, params: DateRangeParams, getMyShopifyDomainFn?: GetDomainFn): Promise<any> {
+  async getOrderAnalytics(accessToken: string, shop: string, params: DateRangeParams): Promise<any> {
     return {
       totalOrders: 0, averageOrderValue: "0.00",
       ordersByStatus: [], orderTrends: [], currencyCode: "USD",
     };
   }
 
-  async getConversionAnalytics(accessToken: string, shop: string, params: DateRangeParams, getMyShopifyDomainFn?: GetDomainFn): Promise<any> {
+  async getConversionAnalytics(accessToken: string, shop: string, params: DateRangeParams): Promise<any> {
     return {
       totalOrders: 0, estimatedSessions: 0, conversionRate: "0.00",
       revenuePerVisitor: "0.00", ordersByChannel: [], conversionTrends: [],
@@ -79,7 +75,7 @@ export class AnalyticsOperations extends BaseRequestHandler {
     };
   }
 
-  async getProductConversion(accessToken: string, shop: string, params: DateRangeParams & { productId?: string }, getMyShopifyDomainFn?: GetDomainFn): Promise<any> {
+  async getProductConversion(accessToken: string, shop: string, params: DateRangeParams & { productId?: string }): Promise<any> {
     return {
       products: [],
       overallStats: { totalProductViews: 0, totalOrders: 0, averageConversionRate: "0.00" },
@@ -87,7 +83,7 @@ export class AnalyticsOperations extends BaseRequestHandler {
     };
   }
 
-  async getFunnelAnalytics(accessToken: string, shop: string, params: DateRangeParams, getMyShopifyDomainFn?: GetDomainFn): Promise<any> {
+  async getFunnelAnalytics(accessToken: string, shop: string, params: DateRangeParams): Promise<any> {
     return {
       funnelSteps: {
         estimatedVisitors: 0, estimatedProductViews: 0,

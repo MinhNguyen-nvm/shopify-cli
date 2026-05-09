@@ -2,8 +2,6 @@ import { gql } from "graphql-request";
 import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 import { LoadStorefrontsResponse, ShopResponse } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class ShopOperations extends BaseRequestHandler {
   async loadShop(accessToken: string, shop: string): Promise<LoadStorefrontsResponse> {
     const res = await this.shopifyHTTPRequest<LoadStorefrontsResponse>({
@@ -16,12 +14,9 @@ export class ShopOperations extends BaseRequestHandler {
 
   async loadShopDetail(
     accessToken: string,
-    shop: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    shop: string
   ): Promise<ShopResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`{ shop { shipsToCountries } }`;
     const res = await this.shopifyGraphqlRequest<ShopResponse>({
       url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/graphql.json`,
@@ -33,12 +28,9 @@ export class ShopOperations extends BaseRequestHandler {
 
   async loadMarkets(
     accessToken: string,
-    shop: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    shop: string
   ): Promise<any> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       {
         markets(first: 100) {

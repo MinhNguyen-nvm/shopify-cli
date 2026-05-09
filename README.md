@@ -48,16 +48,23 @@ shopify-cli list
 ## Usage
 
 ```
-shopify-cli list                        List all available tools
-shopify-cli schema <tool-name>          Show input fields for a tool
-shopify-cli <tool-name> '<json>'        Run a tool
-shopify-cli <tool-name> '{}'            Run a tool with no input
+shopify-cli list                         List all available tools
+shopify-cli schema <tool-name>           Show input fields for a tool
+shopify-cli <tool-name> '<json>'         Run a tool with inline JSON input
+shopify-cli <tool-name> < payload.json   Run a tool with JSON piped from a file
+shopify-cli <tool-name>                  Run a tool with no input
+```
+
+For payloads containing HTML or long strings, use stdin to avoid shell escaping issues:
+
+```bash
+echo '{"articleId": "gid://shopify/Article/123", "body": "<p>Hello</p>"}' | shopify-cli update-article
+shopify-cli update-article < payload.json
 ```
 
 ## Examples
 
 ```bash
-shopify-cli get-products '{}'
 shopify-cli get-products '{"searchTitle": "leather", "limit": 50}'
 shopify-cli get-orders '{"first": 10, "sortKey": "CREATED_AT", "reverse": true}'
 shopify-cli get-order '{"orderId": "gid://shopify/Order/123456"}'
@@ -75,13 +82,13 @@ shopify-cli tag-customer '{"customerId": "gid://shopify/Customer/789", "tags": [
 | `get-products-id-by-collection` | Get product IDs from a collection |
 | `get-products-by-ids` | Get full product details by IDs |
 | `get-variants-by-ids` | Get full variant details by IDs |
-| `update-product` | Update product title, description, status, tags, etc. |
+| `update-product` | Update product title, description, status, tags, SEO metadata, etc. |
 | `get-orders` | Get orders with filtering and sorting |
 | `get-order` | Get full order details by ID |
 | `get-customers` | Get customers with pagination |
 | `tag-customer` | Add tags to a customer |
 | `get-collections` | Get all collections |
-| `update-collection` | Update collection title, description, sort order |
+| `update-collection` | Update collection title, description, sort order, SEO metadata |
 | `get-shop` | Get basic shop details |
 | `get-shop-details` | Get extended shop details |
 | `update-variant-price` | Set price and compare-at price for a variant |
@@ -106,6 +113,6 @@ shopify-cli tag-customer '{"customerId": "gid://shopify/Customer/789", "tags": [
 | `get-blogs` | Get all blogs in the store |
 | `get-articles` | Get articles from a blog |
 | `get-article` | Get a specific article by ID |
-| `create-article` | Create a new blog article |
-| `update-article` | Update an existing blog article |
+| `create-article` | Create a new blog article with optional SEO metadata |
+| `update-article` | Update an existing blog article body, tags, or SEO metadata |
 | `delete-article` | Delete a blog article |

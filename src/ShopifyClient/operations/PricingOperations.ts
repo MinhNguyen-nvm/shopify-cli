@@ -1,8 +1,6 @@
 import { gql } from "graphql-request";
 import { BaseRequestHandler } from "../requests/BaseRequestHandler.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class PricingOperations extends BaseRequestHandler {
   private async getProductIdFromVariant(accessToken: string, shop: string, variantId: string): Promise<string> {
     const query = gql`
@@ -22,12 +20,9 @@ export class PricingOperations extends BaseRequestHandler {
   async updateVariantPrice(
     accessToken: string,
     shop: string,
-    input: { variantId: string; price?: string; compareAtPrice?: string | null },
-    getMyShopifyDomainFn?: GetDomainFn
+    input: { variantId: string; price?: string; compareAtPrice?: string | null }
   ): Promise<{ updatedVariants: number; errors: string[] }> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const productId = await this.getProductIdFromVariant(accessToken, myshopifyDomain, input.variantId);
     const mutation = gql`
       mutation productVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
@@ -62,19 +57,16 @@ export class PricingOperations extends BaseRequestHandler {
       price?: string;
       compareAtPrice?: string | null;
       discountPercentage?: number;
-    },
-    getMyShopifyDomainFn?: GetDomainFn
+    }
   ): Promise<{ updatedVariants: number; errors: string[] }> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     let totalUpdatedVariants = 0;
     const allErrors: string[] = [];
 
     if (input.variantIds?.length) {
       for (const variantId of input.variantIds) {
         try {
-          const result = await this.updateVariantPrice(accessToken, shop, { variantId, price: input.price, compareAtPrice: input.compareAtPrice }, getMyShopifyDomainFn);
+          const result = await this.updateVariantPrice(accessToken, shop, { variantId, price: input.price, compareAtPrice: input.compareAtPrice });
           totalUpdatedVariants += result.updatedVariants;
           allErrors.push(...result.errors);
         } catch (error: any) {

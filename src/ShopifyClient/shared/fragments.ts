@@ -35,6 +35,7 @@ export const productFragment = gql`
   description
   publishedAt
   updatedAt
+  seo { title description }
   options {
     id
     name

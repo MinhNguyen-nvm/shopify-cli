@@ -288,33 +288,21 @@ export function isShopifyOrderWebhookPayload(
 }
 
 export type ShopifyCollectionsQueryParams = {
-  sinceId?: string; // Retrieve all orders after the specified ID
   name?: string;
   limit: number;
 };
 
 export type ShopifyCollection = {
-  id: number;
+  id: string;
   handle: string;
   title: string;
-  updated_at: string;
-  body_html: Nullable<string>;
-  published_at: string;
-  sort_order: string;
-  template_suffix?: Nullable<string>;
-  published_scope: string;
+  descriptionHtml: string | null;
+  sortOrder: string;
+  updatedAt: string;
   image?: {
-    src: string;
-    alt: string;
+    url: string;
+    altText: string | null;
   };
-};
-
-export type ShopifySmartCollectionsResponse = {
-  smart_collections: ShopifyCollection[];
-};
-
-export type ShopifyCustomCollectionsResponse = {
-  custom_collections: ShopifyCollection[];
 };
 
 export type LoadCollectionsResponse = {

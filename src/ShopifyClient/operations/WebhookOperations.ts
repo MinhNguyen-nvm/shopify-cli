@@ -7,19 +7,14 @@ import {
   getGraphqlShopifyUserError,
 } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class WebhookOperations extends BaseRequestHandler {
   async subscribeWebhook(
     accessToken: string,
     shop: string,
     callbackUrl: string,
-    topic: ShopifyWebhookTopic,
-    getMyShopifyDomainFn?: GetDomainFn
+    topic: ShopifyWebhookTopic
   ): Promise<ShopifyWebhook> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation webhookSubscriptionCreate($topic: WebhookSubscriptionTopic!, $webhookSubscription: WebhookSubscriptionInput!) {
         webhookSubscriptionCreate(topic: $topic webhookSubscription: $webhookSubscription) {
@@ -56,12 +51,9 @@ export class WebhookOperations extends BaseRequestHandler {
     accessToken: string,
     shop: string,
     callbackUrl: string,
-    topic: ShopifyWebhookTopic,
-    getMyShopifyDomainFn?: GetDomainFn
+    topic: ShopifyWebhookTopic
   ): Promise<ShopifyWebhook | null> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       query webhookSubscriptions($topics: [WebhookSubscriptionTopic!], $callbackUrl: URL!) {
         webhookSubscriptions(first: 10 topics: $topics callbackUrl: $callbackUrl) {
@@ -93,12 +85,9 @@ export class WebhookOperations extends BaseRequestHandler {
   async unsubscribeWebhook(
     accessToken: string,
     shop: string,
-    webhookId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    webhookId: string
   ): Promise<void> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation webhookSubscriptionDelete($id: ID!) {
         webhookSubscriptionDelete(id: $id) {

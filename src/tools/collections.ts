@@ -25,9 +25,11 @@ export function createCollectionTools(client: ShopifyClient): ShopifyTool[] {
         description: z.string().optional(),
         handle: z.string().optional(),
         sortOrder: z.enum(["alpha-asc", "alpha-desc", "best-selling", "created", "created-desc", "manual", "price-asc", "price-desc"]).optional(),
+        seoTitle: z.string().optional(),
+        seoDescription: z.string().optional(),
       }),
-      run: async ({ collectionId, title, description, handle, sortOrder }: {
-        collectionId: string; title?: string; description?: string; handle?: string; sortOrder?: string;
+      run: async ({ collectionId, title, description, handle, sortOrder, seoTitle, seoDescription }: {
+        collectionId: string; title?: string; description?: string; handle?: string; sortOrder?: string; seoTitle?: string; seoDescription?: string;
       }) => {
         const input: Record<string, unknown> = {
           id: collectionId,
@@ -35,6 +37,8 @@ export function createCollectionTools(client: ShopifyClient): ShopifyTool[] {
           ...(description !== undefined && { description }),
           ...(handle && { handle }),
           ...(sortOrder && { sort_order: sortOrder }),
+          ...(seoTitle !== undefined && { seoTitle }),
+          ...(seoDescription !== undefined && { seoDescription }),
         };
         const result = await client.updateCollection(input);
         return `Updated collection: ID=${(result as any).id} Title=${(result as any).title} Handle=${(result as any).handle}`;

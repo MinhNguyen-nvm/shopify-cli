@@ -12,8 +12,6 @@ import {
   GetPriceRuleResponse,
 } from "../ShopifyClientPort.js";
 
-type GetDomainFn = (accessToken: string, shop: string) => Promise<string>;
-
 export class DiscountOperations extends BaseRequestHandler {
   async checkSubscriptionEligibility(accessToken: string, myshopifyDomain: string): Promise<boolean> {
     const graphqlQuery = gql`
@@ -35,8 +33,7 @@ export class DiscountOperations extends BaseRequestHandler {
   async createBasicDiscountCode(
     accessToken: string,
     shop: string,
-    discountInput: CreateBasicDiscountCodeInput,
-    getMyShopifyDomainFn?: GetDomainFn
+    discountInput: CreateBasicDiscountCodeInput
   ): Promise<CreateBasicDiscountCodeResponse> {
     if (discountInput.valueType === "percentage" && (discountInput.value < 0 || discountInput.value > 1)) {
       throw new CustomError("Invalid input: percentage value must be between 0 and 1", "InvalidInputError", {
@@ -48,9 +45,7 @@ export class DiscountOperations extends BaseRequestHandler {
         contextData: { discountInput, shop },
       });
     }
-    const myShopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myShopifyDomain = shop;
     const isEligibleForSubscription = await this.checkSubscriptionEligibility(accessToken, myShopifyDomain);
     const graphqlQuery = gql`
       mutation discountCodeBasicCreate($basicCodeDiscount: DiscountCodeBasicInput!) {
@@ -136,12 +131,9 @@ export class DiscountOperations extends BaseRequestHandler {
   async deleteBasicDiscountCode(
     accessToken: string,
     shop: string,
-    discountCodeId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    discountCodeId: string
   ): Promise<void> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation discountCodeDelete($id: ID!) {
         discountCodeDelete(id: $id) {
@@ -165,12 +157,9 @@ export class DiscountOperations extends BaseRequestHandler {
   async createPriceRule(
     accessToken: string,
     shop: string,
-    priceRuleInput: CreatePriceRuleInput,
-    getMyShopifyDomainFn?: GetDomainFn
+    priceRuleInput: CreatePriceRuleInput
   ): Promise<CreatePriceRuleResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation priceRuleCreate($priceRule: PriceRuleInput!) {
         priceRuleCreate(priceRule: $priceRule) {
@@ -217,12 +206,9 @@ export class DiscountOperations extends BaseRequestHandler {
     accessToken: string,
     shop: string,
     code: string,
-    priceRuleId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    priceRuleId: string
   ): Promise<CreateDiscountCodeResponse> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     const graphqlQuery = gql`
       mutation priceRuleDiscountCodeCreate($priceRuleId: ID!, $code: String!) {
         priceRuleDiscountCodeCreate(priceRuleId: $priceRuleId, code: $code) {
@@ -249,12 +235,9 @@ export class DiscountOperations extends BaseRequestHandler {
   async deletePriceRule(
     accessToken: string,
     shop: string,
-    priceRuleId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    priceRuleId: string
   ): Promise<void> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     await this.shopifyHTTPRequest({
       method: "DELETE",
       url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/price_rules/${priceRuleId}.json`,
@@ -266,12 +249,9 @@ export class DiscountOperations extends BaseRequestHandler {
     accessToken: string,
     shop: string,
     priceRuleId: string,
-    discountCodeId: string,
-    getMyShopifyDomainFn?: GetDomainFn
+    discountCodeId: string
   ): Promise<void> {
-    const myshopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myshopifyDomain = shop;
     await this.shopifyHTTPRequest({
       method: "DELETE",
       url: `https://${myshopifyDomain}/admin/api/${this.SHOPIFY_API_VERSION}/price_rules/${priceRuleId}/discount_codes/${discountCodeId}.json`,
@@ -282,12 +262,9 @@ export class DiscountOperations extends BaseRequestHandler {
   async getPriceRule(
     accessToken: string,
     shop: string,
-    priceRuleInput: GetPriceRuleInput,
-    getMyShopifyDomainFn?: GetDomainFn
+    priceRuleInput: GetPriceRuleInput
   ): Promise<GetPriceRuleResponse> {
-    const myShopifyDomain = getMyShopifyDomainFn
-      ? await getMyShopifyDomainFn(accessToken, shop)
-      : shop;
+    const myShopifyDomain = shop;
     const graphqlQuery = gql`
       query priceRules($query: String) {
         priceRules(first: 250, query: $query) {
